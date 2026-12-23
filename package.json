@@ -1,0 +1,41 @@
+{
+  "name": "@ait/ait-sdk",
+  "version": "0.1.0",
+  "description": "Shared platform capability contracts and desktop adapters for AIT Software Collection",
+  "type": "module",
+  "private": false,
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "LICENSE",
+    "NOTICE",
+    "README.md",
+    "README.zh-CN.md",
+    "PROVENANCE.md",
+    "DESKTOP.md",
+    "dist/index.js",
+    "dist/index.d.ts",
+    "dist/desktop.js",
+    "dist/desktop.d.ts"
+  ],
+  "scripts": {
+    "build": "node ./node_modules/typescript/bin/tsc -p tsconfig.json",
+    "test": "npm run build && node --test test/platform.test.mjs"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3"
+  },
+  "homepage": "https://github.com/OpenAstronautics/ait-sdk",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/OpenAstronautics/ait-sdk.git"
+  }
+}
