@@ -6,7 +6,7 @@ Shared platform capability contracts (`@ait/ait-sdk`) and Windows native host pr
 
 ## Status
 
-Public release **v0.1.0** (`Apache-2.0`), supplying `@ait/ait-sdk@0.1.0` (`.tgz`) and `ait-sdk-host@0.1.0` (`.crate`) via [GitHub Releases](https://github.com/OpenAstronautics/ait-sdk/releases) with SHA-256 verification.
+Public release **v0.1.1** (`Apache-2.0`), supplying `@ait/ait-sdk@0.1.1` (`.tgz`) and `ait-sdk-host@0.1.1` (`.crate`) via [GitHub Releases](https://github.com/OpenAstronautics/ait-sdk/releases) with SHA-256 verification.
 
 ## TypeScript adapter (`@ait/ait-sdk`)
 

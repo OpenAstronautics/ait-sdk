@@ -6,7 +6,7 @@
 
 ## 当前状态
 
-公开版本 **v0.1.0**（`Apache-2.0`），通过 [GitHub Releases](https://github.com/OpenAstronautics/ait-sdk/releases) 分发经过 SHA-256 校验的 `@ait/ait-sdk`（`.tgz`）与 `ait-sdk-host`（`.crate`）。
+公开版本 **v0.1.1**（`Apache-2.0`），通过 [GitHub Releases](https://github.com/OpenAstronautics/ait-sdk/releases) 分发经过 SHA-256 校验的 `@ait/ait-sdk`（`.tgz`）与 `ait-sdk-host`（`.crate`）。
 
 ## TypeScript 平台适配库（`@ait/ait-sdk`）
 
