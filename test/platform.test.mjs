@@ -157,3 +157,26 @@ test("limit window and minimum to work area",()=>{
  assert.ok(r.minWidth<=r.width&&r.width<=width&&r.minHeight<=r.height&&r.height<=height);
  }
 });
+import {assistantEndpoint,assistantProviders} from "../dist/index.js";
+test("presets pin cloud addresses, allow LAN inference and scope conversation history",async()=>{
+ const cloud=assistantProviders.find(x=>x.id==="openai");
+ assert.equal(assistantEndpoint("openai",""),"https://api.openai.com/v1/responses");
+ assert.equal(assistantEndpoint("deepseek",""),"https://api.deepseek.com/chat/completions");
+ assert.equal(assistantEndpoint("deepseek-lan","http://192.168.1.2:8000/v1/"),"http://192.168.1.2:8000/v1/chat/completions");
+ assert.throws(()=>assistantEndpoint("openai","https://example.invalid"));
+ for(const u of ["http://example.invalid","http://192.168.1.2.invalid","https://example.invalid","http://localhost/?k=x","http://169.254.1.1"])
+   assert.throws(()=>assistantEndpoint("deepseek-lan",u));
+ const calls=[];
+ const a=createAssistantSession({local:()=>"local",context:()=> "read-only",remote:async(r,c)=>{calls.push([r,c]);return "reply"}});
+ const config={provider:"openai",endpoint:cloud.endpoint,model:cloud.model,credential:"",include:true};
+ assert.equal(await a.send("missing",config),false);assert.equal(calls.length,0);
+ assert.equal(a.getSnapshot().error,"credential");
+ await a.send("one",{...config,credential:"example-one"});
+ await a.send("two",{...config,credential:"example-one",include:false});
+ await a.send("three",{...config,credential:"example-two",include:false});
+ assert.deepEqual(calls.map(([r])=>r.history.length),[0,0,0]);
+ assert.equal(calls[0][0].context,"read-only");assert.equal(calls[1][0].context,undefined);
+ assert.equal(calls[0][1].provider,"openai");
+ assert.ok(!JSON.stringify(a.getSnapshot()).includes("example-one"));
+ a.clear();assert.equal(a.getSnapshot().messages.length,0);
+});

@@ -35,3 +35,7 @@ cargo package --manifest-path host/Cargo.toml --locked
 ## 许可证
 
 本仓库采用 [Apache License 2.0](LICENSE) 开源许可，详见 [NOTICE](NOTICE) 与 [PROVENANCE.md](PROVENANCE.md)。
+
+## Assistant 0.3
+
+`assistantProviders` 提供 DeepSeek 局域网、DeepSeek 官方 API、OpenAI Responses 及兼容接口预设。产品为 `createAssistantSession` 注入传输实现，发送前再次校验目的地址并禁止重定向。连接、密钥或模型切换以及取消上下文共享后，后续请求将隔离旧消息。关闭对话时清空会话。

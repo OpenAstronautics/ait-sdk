@@ -35,3 +35,7 @@ cargo package --manifest-path host/Cargo.toml --locked
 ## License
 
 Licensed under the [Apache License, Version 2.0](LICENSE). See [NOTICE](NOTICE) and [PROVENANCE.md](PROVENANCE.md).
+
+## Assistant 0.3
+
+Use `assistantProviders` for DeepSeek on a private IPv4 network, the official DeepSeek API, OpenAI Responses and compatible chat endpoints. Supply the transport to `createAssistantSession`. Validate endpoints again in the host, disable redirects and pass credentials only for the current request. When a key, model or destination changes, or context sharing is turned off, earlier messages are excluded from the next request. Clear the session on close.
