@@ -137,3 +137,23 @@ test("system color emits initial state and releases the listener", async()=>{
  source.matches=false;source.dispatchEvent(new Event("change"))
  assert.deepEqual(events,[false,true])
 })
+
+import {createAssistantSession,fitWindow} from "../dist/index.js";
+test("assistant disclosure, isolation and late response",async()=>{
+ let payload, reads=0, resolve;
+ const a=createAssistantSession({local:r=>r.question,context:()=>{reads++;return "summary"},remote:async r=>{payload=r;return "ok"}});
+ const conn={endpoint:"https://example.invalid",model:"m",credential:"secret",include:false};
+ await a.send("local");await a.send("external",conn);
+ assert.equal(reads,0);assert.equal(payload.history.length,0);assert.equal(payload.context,undefined);
+ await a.send("opt-in",{...conn,include:true});assert.equal(payload.history.length,2);assert.equal(payload.context,"summary");assert.equal(reads,1);
+ assert.ok(!JSON.stringify(a.getSnapshot()).includes("secret"));
+ const b=createAssistantSession({local:()=>new Promise(r=>resolve=r)});
+ const task=b.send("waiting");b.clear();resolve("late");await task;assert.equal(b.getSnapshot().messages.length,0);
+ assert.equal(a.getSnapshot().messages.length,6);
+});
+test("limit window and minimum to work area",()=>{
+ for(const [width,height] of [[360,240],[980,600],[1920,1080]]){
+ const r=fitWindow({width,height},{width:1500,height:850});
+ assert.ok(r.minWidth<=r.width&&r.width<=width&&r.minHeight<=r.height&&r.height<=height);
+ }
+});

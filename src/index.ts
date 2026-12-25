@@ -165,3 +165,5 @@ export function createPlatformAdapter<
 }
 
 export * from "./desktop.js";
+
+export * from "./assistant.js";

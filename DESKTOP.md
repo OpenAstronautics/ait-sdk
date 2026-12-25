@@ -14,3 +14,10 @@ Select the role in trusted host code and recheck it there. Use distinct grants p
 For a frameless tool with all captionActions granted, use bindWindowCaption(header,invoke,render). Call its returned disposer on unmount. Native applications must repeat the per-window allowlist in the host.
 
 Use observeSystemColor(dark => renderAppearance(dark)) once per window. It reports the initial OS choice synchronously and returns an unsubscribe function. Store explicit overrides per user and window role, outside shared documents.
+
+## Optional assistant
+Create one `createAssistantSession({local,remote,context})` per conversation. Pass getSnapshot and
+subscribe to the renderer. Call send(question) for local use. A remote request needs an explicit
+connection with endpoint and model. The host validates the destination and decides what may leave the device.
+The context callback is only invoked on opt-in. Never put secrets in replies. Cancel drops late replies.
+Use clear on close. Use fitWindow with the monitor work area converted to logical pixels before opening a window.

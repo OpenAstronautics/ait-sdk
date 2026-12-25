@@ -1,0 +1,71 @@
+/** Per-conversation ephemeral state. The application supplies its own authorized transport. */
+export type AssistantMessage = Readonly<{role:"user"|"assistant"; text:string}>;
+export interface AssistantConnection { endpoint:string; model:string; credential:string; include:boolean }
+export interface AssistantRequest {
+  readonly question:string;
+  readonly history:readonly AssistantMessage[];
+  readonly context?:string;
+  readonly signal:AbortSignal;
+}
+export interface AssistantAdapter {
+  local:(request:AssistantRequest)=>string|Promise<string>;
+  remote?:(request:AssistantRequest, connection:Readonly<Omit<AssistantConnection,"include">>)=>Promise<string>;
+  context?:()=>string;
+}
+export interface AssistantSnapshot {
+  readonly messages:readonly AssistantMessage[];
+  readonly busy:boolean;
+  readonly error?:"model"|"unavailable"|"failed";
+}
+export function createAssistantSession(adapter:AssistantAdapter) {
+  let snapshot:AssistantSnapshot={messages:[],busy:false};
+  let controller:AbortController|undefined;
+  let historyTarget="", historyStart=0;
+  const listeners=new Set<()=>void>();
+  function publish(next:AssistantSnapshot) {snapshot=next;listeners.forEach(f=>f())}
+  function cancel(){
+    controller?.abort(); controller=undefined;
+    if(snapshot.busy) publish({messages:snapshot.messages,busy:false});
+  }
+  function clear(){cancel();historyTarget="";historyStart=0;publish({messages:[],busy:false})}
+  async function send(value:string, connection?:Readonly<AssistantConnection>){
+    const question=value.trim();
+    if(!question||snapshot.busy) return false;
+    const endpoint=connection?.endpoint.trim(), model=connection?.model.trim();
+    if(endpoint&&(!adapter.remote||!model)){
+      publish({...snapshot,error:model?"unavailable":"model"});return false;
+    }
+    const flight=controller=new AbortController();
+    // A newly selected provider must not receive prior local or other-provider conversation.
+    const target=endpoint?JSON.stringify([endpoint,model]):"";
+    if(target!==historyTarget){historyTarget=target;historyStart=snapshot.messages.length}
+    const history=snapshot.messages.slice(historyStart).slice(-20).map(m=>({...m,text:m.text.slice(0,8000)}));
+    historyStart=Math.max(0,historyStart-Math.max(0,snapshot.messages.length-98));
+    const messages:AssistantMessage[]=[...snapshot.messages.slice(-98),{role:"user",text:question}];
+    publish({messages,busy:true});
+    try{
+      const request:AssistantRequest={question,history,signal:flight.signal};
+      const text=endpoint && model && connection && adapter.remote
+        ? await adapter.remote({...request,...(connection.include&&adapter.context?{context:adapter.context()}: {})},
+            {endpoint,model,credential:connection.credential})
+        : await adapter.local(request);
+      if(flight!==controller)return false;
+      if(typeof text!=="string"||!text.trim()) throw Error("Empty reply");
+      controller=undefined;
+      publish({messages:[...messages,{role:"assistant",text}],busy:false});return true;
+    }catch{
+      if(flight===controller){controller=undefined;publish({messages,busy:false,error:"failed"})}
+      return false;
+    }
+  }
+  return {send,cancel,clear,getSnapshot:()=>snapshot,subscribe(fn:()=>void){listeners.add(fn);return ()=>{listeners.delete(fn)}}};
+}
+
+/** Work-area and requested dimensions are logical pixels, independent of DPI. */
+export function fitWindow(available:{width:number;height:number}, preferred:{width:number;height:number}, minimum={width:420,height:300}){
+  const bound=(n:number)=>Number.isFinite(n)&&n>0?Math.max(1,Math.floor(n)):1;
+  const w=bound(available.width*.96),h=bound(available.height*.94);
+  const minWidth=Math.min(bound(minimum.width),w),minHeight=Math.min(bound(minimum.height),h);
+  return {width:Math.min(w,Math.max(minWidth,bound(preferred.width))),
+    height:Math.min(h,Math.max(minHeight,bound(preferred.height))),minWidth,minHeight};
+}
